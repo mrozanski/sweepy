@@ -1,0 +1,130 @@
+{
+  "name": "Sweepy",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "78bc784b-fcd8-4319-843b-a260bbeec347",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"start_url\": \"https://leg.colorado.gov/\",\n  \"domain\": \"leg.colorado.gov\",\n  \"max_depth\": 2,\n  \"max_pages\": 1,\n  \"local_dir\": \"/Users/marianorozanski/dev/n8n/\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        0
+      ],
+      "id": "26690283-9119-4f1e-a02c-5d6df96ac328",
+      "name": "Config and Start"
+    },
+    {
+      "parameters": {
+        "command": "=link-harvest --start {{$json.start_url}} --max-pages {{ $json.max_pages }} --max-depth {{ $json.max_depth }} --domain {{ $json.domain }} --dedupe full --out-file lh-out.json --log-level error"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "9323c3c3-4700-46c3-9f41-615c259fbca9",
+      "name": "Link Harvest"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{$('Config and Start').item.json.local_dir}}lh-out.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "3ab373c9-eb8c-4470-a135-e839459bfde0",
+      "name": "Get harvest results"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        192,
+        0
+      ],
+      "id": "0eec9982-47e8-4542-b1ea-f945828eabf7",
+      "name": "Execute workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Config and Start": {
+      "main": [
+        [
+          {
+            "node": "Link Harvest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Harvest": {
+      "main": [
+        [
+          {
+            "node": "Get harvest results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get harvest results": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Config and Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3b906b33-c3ae-40d6-9942-a0a4879ba36e",
+  "meta": {
+    "instanceId": "5092194bca71bcc9070ff7e79014d00f56c8477854970f24e73e51680e3a3f60"
+  },
+  "id": "s1DBY8TWafA8r7aI",
+  "tags": []
+}
